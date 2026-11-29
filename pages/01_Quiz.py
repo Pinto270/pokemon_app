@@ -93,10 +93,10 @@ class QuizPage:
                     if guess.type_2==guess.type_2:
                         guess_type.append(guess.type_2)
                     intersection = list(set(guess_type)&set(self.answer_type))
-                    if guess_type==self.answer_type:
+                    if set(guess_type)==set(self.answer_type):
                         st.metric("Type"," - ".join(guess_type),delta="==",delta_color="green",delta_arrow="off")
                     elif len(intersection)>0:
-                        st.metric("Type"," - ".join(guess_type),delta="!=",delta_color="yellow",delta_arrow="off")
+                        st.metric("Type"," - ".join(guess_type),delta="~=",delta_color="yellow",delta_arrow="off")
                     else:
                         st.metric("Type"," - ".join(guess_type),delta="!=",delta_color="red",delta_arrow="off")
                     if guess.stat_tot>self.answer.stat_tot:
