@@ -72,11 +72,11 @@ class QuizPage:
                 for t in self.answer_type:
                     st.image(self.types.loc[t,"sprite"],width=50)
         else:
-            st.markdown(f"**Type** : révélée après 3 essais... 🔒")
+            st.markdown(f"**Type** : révélé après 3 essais... 🔒")
         if len(self.guesses)>=5:
             st.markdown(f"**Catégorie** : {self.answer.categorie}")
         else:
-            st.markdown(f"**Catégorie** : révélé après 5 essais... 🔒")
+            st.markdown(f"**Catégorie** : révélée après 5 essais... 🔒")
         for guess_i in self.guesses:
             i = self.pokedex[self.pokedex.nom_fr==guess_i].index[0]
             guess = self.pokedex.loc[i]
