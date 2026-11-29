@@ -39,7 +39,7 @@ class PokedexPage:
         assert isinstance(chemin_donnees,str), f"chemin_donnees doit être un str, pas {type(chemin_donnees)}"
         self.pokedex = pd.read_csv(chemin_donnees+"/pokedex.csv",index_col=0)
         assert self.pokedex.index.names==["id"], "le pokédex doit avoir 'id' pour index"
-        for col in ["generation","categorie","nom_fr","sprite","type_1","type_2","stat_pv","stat_att","stat_def","stat_att_spe","stat_def_spe","stat_vit","stat_tot","pre_evolution","evolution","taille_m","poids_kg"]:
+        for col in ["generation","categorie","nom_fr","nom_en","sprite","type_1","type_2","stat_pv","stat_att","stat_def","stat_att_spe","stat_def_spe","stat_vit","stat_tot","pre_evolution","evolution","taille_m","poids_kg"]:
             assert col in self.pokedex.columns, f"le pokédex doit contenir la colonne '{col}'"
         self.types = pd.read_csv(chemin_donnees+"/types.csv")
         for col in ["nom_fr","sprite","Normal","Plante","Feu","Eau","Électrik","Glace","Combat","Poison","Sol","Vol","Psy","Insecte","Roche","Spectre","Dragon","Ténèbres","Acier","Fée"]:
@@ -152,6 +152,31 @@ class PokedexPage:
                 "Statistique": ["Points de vie","Attaque","Défense","Attaque spéciale","Défense spéciale","Vitesse","Total"],
                 " ": [pokemon.stat_pv,pokemon.stat_att,pokemon.stat_def,pokemon.stat_att_spe,pokemon.stat_def_spe,pokemon.stat_vit,pokemon.stat_tot]
             }),hide_index=True)
+        st.text("")
+        with st.container():
+            st.markdown("**Sensibilités**")
+            sensibilities = {"weaknesses": [], "resistances": []}
+            for t in ["Normal","Plante","Feu","Eau","Électrik","Glace","Combat","Poison","Sol","Vol","Psy","Insecte","Roche","Spectre","Dragon","Ténèbres","Acier","Fée"]:
+                temp = self.types.loc[pokemon.type_1,t]
+                if pokemon.type_2==pokemon.type_2:
+                    temp *= self.types.loc[pokemon.type_2,t]
+                if temp>1:
+                    sensibilities["weaknesses"].append((t,temp))
+                elif temp<1:
+                    sensibilities["resistances"].append((t,temp))
+            col1, col2 = st.columns(2)
+            with col1:
+                st.markdown("*Faiblesses*")
+                for t in sensibilities["weaknesses"]:
+                    with st.container(horizontal=True):
+                        st.image(self.types.loc[t[0],"sprite"],width=25)
+                        st.markdown(f"x{t[1]}")
+            with col2:
+                st.markdown("*Résistances*")
+                for t in sensibilities["resistances"]:
+                    with st.container(horizontal=True):
+                        st.image(self.types.loc[t[0],"sprite"],width=25)
+                        st.markdown(f"x{t[1]}")
 
 
 pokedex = PokedexPage()
