@@ -53,15 +53,39 @@ class RankingsPage:
         """
         Fonction qui gère la navigation dans les classements. 
         """
+        self.general()
         self.by_generation()
+
+    @st.fragment
+    def general(self):
+        """
+        Fonction qui affiche le classement général. 
+        """
+        with st.container():
+            st.subheader(self.choices[self.ranking]["desc"].replace(" par ",""))
+            if self.ranking=="Nb de Pokémons":
+                st.markdown(f"Total : {self.pokedex.shape[0]} Pokémons")
+            else:
+                col = self.choices[self.ranking]["col"]
+                mean_val = self.pokedex[col].mean()
+                fig, ax = plt.subplots()
+                counts, bins, patches = ax.hist(self.pokedex[col],bins=20,rwidth=0.8)
+                ax.bar_label(patches,padding=3)
+                ax.set_ylim(top=max(counts)*1.10)
+                ax.axvline(mean_val,color="Red",label="Moyenne : {:.1f}".format(mean_val))
+                ax.set_title("Distribution de "+self.ranking)
+                ax.set_xlabel(self.ranking)
+                ax.set_ylabel("Nombre de Pokémons")
+                fig.legend()
+                st.pyplot(fig)
 
     def by_generation(self):
         """
         Fonction qui affiche le classement des générations. 
         """
         with st.expander("Générations"):
-            col = self.choices[self.ranking]["col"]
             st.subheader(self.choices[self.ranking]["desc"]+"génération")
+            col = self.choices[self.ranking]["col"]
             if self.ranking=="Nb de Pokémons":
                 rank = self.pokedex[["generation",col]].groupby("generation").count().sort_values(col,ascending=True).reset_index()
             else:
