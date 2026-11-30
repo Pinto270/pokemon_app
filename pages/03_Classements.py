@@ -1,4 +1,5 @@
 import random
+import numpy as np
 import pandas as pd
 import streamlit as st
 import matplotlib.pyplot as plt
@@ -6,6 +7,25 @@ from streamlit_js_eval import streamlit_js_eval
 
 
 window_width = streamlit_js_eval(js_expressions='window.innerWidth',default=704,key='WIDTH')
+
+
+def quantile_grouping(donnees: pd.Series, nb_bins: int = 10) -> np.ndarray:
+    """
+    Fonction qui regroupe les données dans des bins (populations égales)
+
+    Entrées
+        donnees: données à regrouper
+        nb_bins: nombre de bins
+    
+    Sortie
+        bins de toutes les données
+    """
+    assert isinstance(donnees,pd.Series), f"donnees doit être une Series, pas {type(donnees)}"
+    assert isinstance(nb_bins,int), f"nb_bins doit être un int, pas {type(nb_bins)}"
+    buckets = np.quantile(donnees,np.arange(0,1+1/nb_bins,1/nb_bins))
+    buckets[-1] += 1
+    bins = [f"[{buckets[i]:.1f}, {buckets[i+1]:.1f})" for i in range(len(buckets)-1)]
+    return np.select([donnees<i for i in buckets[1:]],[bins[i] for i in range(len(buckets)-1)],None)
 
 
 class RankingsPage:
@@ -90,6 +110,12 @@ class RankingsPage:
         self.general()
         self.by_generation()
         self.by_type()
+        if self.ranking!="Nb de Pokémons":
+            variables = list(self.choices.keys())
+            variables.remove("Nb de Pokémons")
+            variables.remove(self.ranking)
+            for var in variables:
+                self.by_variable(var)
 
     def general(self):
         """
@@ -142,14 +168,13 @@ class RankingsPage:
             else:
                 rank = self.pokedex[["generation",col]].groupby("generation").mean().sort_values(col,ascending=True).reset_index()
             rank["generation"] = rank["generation"].astype(str)
-            rank.rename(columns={col: self.ranking},inplace=True)
             fig, ax = plt.subplots()
-            bars = ax.barh(rank["generation"],rank[self.ranking])
+            bars = ax.barh(rank["generation"],rank[col])
             if self.ranking=="Nb de Pokémons":
                 ax.bar_label(bars,padding=5)
             else:
                 ax.bar_label(bars,padding=5,fmt="%.2f")
-            ax.set_xlim(right=max(rank[self.ranking])*1.15)
+            ax.set_xlim(right=max(rank[col])*1.15)
             ax.set_xlabel(self.ranking)
             st.pyplot(fig)
 
@@ -172,27 +197,56 @@ class RankingsPage:
                 rank = self.pokedex[["type_aj",col]].groupby("type_aj").count().sort_values(col,ascending=True).reset_index()
             else:
                 rank = self.pokedex[["type_aj",col]].groupby("type_aj").mean().sort_values(col,ascending=True).reset_index()
-            rank.rename(columns={col: self.ranking},inplace=True)
             fig1, ax1 = plt.subplots()
-            bars1 = ax1.barh(rank["type_aj"].tail(10),rank[self.ranking].tail(10))
+            bars1 = ax1.barh(rank["type_aj"].tail(10),rank[col].tail(10))
             if self.ranking=="Nb de Pokémons":
                 ax1.bar_label(bars1,padding=5)
             else:
                 ax1.bar_label(bars1,padding=5,fmt="%.2f")
-            ax1.set_xlim(right=max(rank[self.ranking].tail(10))*1.15)
+            ax1.set_xlim(right=max(rank[col].tail(10))*1.15)
             ax1.set_xlabel(self.ranking)
             ax1.set_ylabel("Top 10")
             st.pyplot(fig1)
             fig2, ax2 = plt.subplots()
-            bars2 = ax2.barh(rank["type_aj"].head(10),rank[self.ranking].head(10))
+            bars2 = ax2.barh(rank["type_aj"].head(10),rank[col].head(10))
             if self.ranking=="Nb de Pokémons":
                 ax2.bar_label(bars2,padding=5)
             else:
                 ax2.bar_label(bars2,padding=5,fmt="%.2f")
-            ax2.set_xlim(right=max(rank[self.ranking].head(10))*1.15)
+            ax2.set_xlim(right=max(rank[col].head(10))*1.15)
             ax2.set_xlabel(self.ranking)
             ax2.set_ylabel("Bottom 10")
             st.pyplot(fig2)
+
+    def by_variable(self, variable: str):
+        """
+        Fonction qui affiche le classement selon une variable. 
+
+        Entrée
+            variable: variable à considérer
+        """
+        assert isinstance(variable,str), f"variable doit être un str, pas {type(variable)}"
+        assert variable in self.choices and variable!="Nb de Pokémons" and variable!=self.ranking, "variable n'est pas valide"
+        with st.expander(variable):
+            st.subheader(self.choices[self.ranking]["desc"]+variable)
+            col = self.choices[self.ranking]["col"]
+            var_col = self.choices[variable]["col"]
+            self.pokedex[var_col+"_bin"] = quantile_grouping(self.pokedex[var_col])
+            if self.ranking=="Nb de Pokémons":
+                rank = self.pokedex.sort_values(var_col,ascending=True)[[var_col+"_bin",col]].groupby(var_col+"_bin",sort=False).count().reset_index()
+            else:
+                rank = self.pokedex.sort_values(var_col,ascending=True)[[var_col+"_bin",col]].groupby(var_col+"_bin",sort=False).mean().reset_index()
+            fig, ax = plt.subplots()
+            bars = ax.bar(rank[var_col+"_bin"],rank[col])
+            if self.ranking=="Nb de Pokémons":
+                ax.bar_label(bars,padding=3)
+            else:
+                ax.bar_label(bars,padding=3,fmt="%.2f")
+            ax.set_ylim(top=max(rank[col])*1.10)
+            plt.xticks(rotation=90)
+            ax.set_xlabel(variable)
+            ax.set_ylabel(self.ranking)
+            st.pyplot(fig)
 
 
 rankings = RankingsPage()
