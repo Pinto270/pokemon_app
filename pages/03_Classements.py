@@ -1,6 +1,11 @@
+import random
 import pandas as pd
 import streamlit as st
 import matplotlib.pyplot as plt
+from streamlit_js_eval import streamlit_js_eval
+
+
+window_width = streamlit_js_eval(js_expressions='window.innerWidth',default=704,key='WIDTH')
 
 
 class RankingsPage:
@@ -49,6 +54,35 @@ class RankingsPage:
         else:
             return False
 
+    @st.fragment(run_every=5)
+    def preview(self):
+        """
+        Fonction qui affiche un aperçu des classements. 
+        """
+        options = list(self.choices.keys())
+        options.remove("Nb de Pokémons")
+        var = random.choice(options)
+        col = self.choices[var]["col"]
+        amin, amax = self.pokedex[col].argmin(), self.pokedex[col].argmax()
+        st.markdown(f"**{var}**")
+        if window_width<500:
+            with st.container(horizontal=True):
+                st.markdown(f"#1 {self.pokedex.loc[amax,'nom_fr']}")
+                st.space("stretch")
+                st.markdown(f"#{self.pokedex.shape[0]} {self.pokedex.loc[amin,'nom_fr']}")
+            with st.container(horizontal=True):
+                st.image(self.pokedex.loc[amax,"sprite"],width=150)
+                st.space("stretch")
+                st.image(self.pokedex.loc[amin,"sprite"],width=150)
+        else:
+            col1, col2 = st.columns(2)
+            with col1:
+                st.markdown(f"#1 {self.pokedex.loc[amax,'nom_fr']}")
+                st.image(self.pokedex.loc[amax,"sprite"],width=200)
+            with col2:
+                st.markdown(f"#{self.pokedex.shape[0]} {self.pokedex.loc[amin,'nom_fr']}")
+                st.image(self.pokedex.loc[amin,"sprite"],width=200)
+
     def navigation(self):
         """
         Fonction qui gère la navigation dans les classements. 
@@ -56,7 +90,6 @@ class RankingsPage:
         self.general()
         self.by_generation()
 
-    @st.fragment
     def general(self):
         """
         Fonction qui affiche le classement général. 
@@ -132,3 +165,4 @@ with st.container():
         rankings.navigation()
     else:
         st.info("Aucun classement n'est sélectionné.")
+        rankings.preview()
