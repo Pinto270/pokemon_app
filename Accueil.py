@@ -54,9 +54,10 @@ if st.session_state.show_news:
 st.title("App Pokémon")
 
 with st.container():
-    st.text("Ce site contient 2 pages. Utilisez le menu sur la gauche pour passer d'une page à l'autre.")
+    st.text("Ce site contient 3 pages. Utilisez le menu sur la gauche pour passer d'une page à l'autre.")
     st.markdown("* **Quiz** : devinez le Pokémon.")
     st.markdown("* **Pokédex** : informations sur tous les Pokémons.")
+    st.markdown("* **Classements** : classements des Pokémons selon différentes variables.")
     st.markdown("Les données proviennent de [Tyradex](https://tyradex.app).")
 
 pokedex = pd.read_csv("donnees/pokedex.csv",index_col=0)
