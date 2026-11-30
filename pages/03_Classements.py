@@ -89,6 +89,7 @@ class RankingsPage:
         """
         self.general()
         self.by_generation()
+        self.by_type()
 
     def general(self):
         """
@@ -139,7 +140,6 @@ class RankingsPage:
             if self.ranking=="Nb de Pokémons":
                 rank = self.pokedex[["generation",col]].groupby("generation").count().sort_values(col,ascending=True).reset_index()
             else:
-                col = self.choices[self.ranking]["col"]
                 rank = self.pokedex[["generation",col]].groupby("generation").mean().sort_values(col,ascending=True).reset_index()
             rank["generation"] = rank["generation"].astype(str)
             rank.rename(columns={col: self.ranking},inplace=True)
@@ -152,6 +152,47 @@ class RankingsPage:
             ax.set_xlim(right=max(rank[self.ranking])*1.15)
             ax.set_xlabel(self.ranking)
             st.pyplot(fig)
+
+    def by_type(self):
+        """
+        Fonction qui affiche le classement des types. 
+        """
+        with st.expander("Types"):
+            st.subheader(self.choices[self.ranking]["desc"]+"type")
+            self.pokedex["type_aj"] = None
+            for i in self.pokedex.index:
+                if self.pokedex.loc[i,"type_2"]==self.pokedex.loc[i,"type_2"]:
+                    temp = [self.pokedex.loc[i,"type_1"],self.pokedex.loc[i,"type_2"]]
+                    temp.sort()
+                    self.pokedex.loc[i,"type_aj"] = "-".join(temp)
+                else:
+                    self.pokedex.loc[i,"type_aj"] = self.pokedex.loc[i,"type_1"]
+            col = self.choices[self.ranking]["col"]
+            if self.ranking=="Nb de Pokémons":
+                rank = self.pokedex[["type_aj",col]].groupby("type_aj").count().sort_values(col,ascending=True).reset_index()
+            else:
+                rank = self.pokedex[["type_aj",col]].groupby("type_aj").mean().sort_values(col,ascending=True).reset_index()
+            rank.rename(columns={col: self.ranking},inplace=True)
+            fig1, ax1 = plt.subplots()
+            bars1 = ax1.barh(rank["type_aj"].tail(10),rank[self.ranking].tail(10))
+            if self.ranking=="Nb de Pokémons":
+                ax1.bar_label(bars1,padding=5)
+            else:
+                ax1.bar_label(bars1,padding=5,fmt="%.2f")
+            ax1.set_xlim(right=max(rank[self.ranking].tail(10))*1.15)
+            ax1.set_xlabel(self.ranking)
+            ax1.set_ylabel("Top 10")
+            st.pyplot(fig1)
+            fig2, ax2 = plt.subplots()
+            bars2 = ax2.barh(rank["type_aj"].head(10),rank[self.ranking].head(10))
+            if self.ranking=="Nb de Pokémons":
+                ax2.bar_label(bars2,padding=5)
+            else:
+                ax2.bar_label(bars2,padding=5,fmt="%.2f")
+            ax2.set_xlim(right=max(rank[self.ranking].head(10))*1.15)
+            ax2.set_xlabel(self.ranking)
+            ax2.set_ylabel("Bottom 10")
+            st.pyplot(fig2)
 
 
 rankings = RankingsPage()
