@@ -72,12 +72,29 @@ class RankingsPage:
                 counts, bins, patches = ax.hist(self.pokedex[col],bins=20,rwidth=0.8)
                 ax.bar_label(patches,padding=3)
                 ax.set_ylim(top=max(counts)*1.10)
-                ax.axvline(mean_val,color="Red",label="Moyenne : {:.1f}".format(mean_val))
+                ax.axvline(mean_val,color="Red",label="Moyenne : {:.2f}".format(mean_val))
                 ax.set_title("Distribution de "+self.ranking)
                 ax.set_xlabel(self.ranking)
                 ax.set_ylabel("Nombre de Pokémons")
                 fig.legend()
                 st.pyplot(fig)
+                rank = self.pokedex.sort_values(col,ascending=False)
+                rank["rang"] = range(1,rank.shape[0]+1)
+                col1, col2 = st.columns(2)
+                with col1:
+                    st.markdown("**Top 10**")
+                    for i in rank.head(10).index:
+                        with st.container(horizontal=True):
+                            st.text(f"{rank.loc[i,"rang"]}. {rank.loc[i,"nom_fr"]}")
+                            st.image(rank.loc[i,"sprite"],width=25)
+                            st.text(rank.loc[i,col])
+                with col2:
+                    st.markdown("**Bottom 10**")
+                    for i in rank.tail(10).index:
+                        with st.container(horizontal=True):
+                            st.text(f"{rank.loc[i,"rang"]}. {rank.loc[i,"nom_fr"]}")
+                            st.image(rank.loc[i,"sprite"],width=25)
+                            st.text(rank.loc[i,col])
 
     def by_generation(self):
         """
@@ -95,8 +112,11 @@ class RankingsPage:
             rank.rename(columns={col: self.ranking},inplace=True)
             fig, ax = plt.subplots()
             bars = ax.barh(rank["generation"],rank[self.ranking])
-            ax.bar_label(bars,padding=5)
-            ax.set_xlim(right=max(rank[self.ranking])*1.10)
+            if self.ranking=="Nb de Pokémons":
+                ax.bar_label(bars,padding=5)
+            else:
+                ax.bar_label(bars,padding=5,fmt="%.2f")
+            ax.set_xlim(right=max(rank[self.ranking])*1.15)
             ax.set_xlabel(self.ranking)
             st.pyplot(fig)
 
