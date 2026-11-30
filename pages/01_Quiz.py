@@ -81,7 +81,9 @@ class QuizPage:
             i = self.pokedex[self.pokedex.nom_fr==guess_i].index[0]
             guess = self.pokedex.loc[i]
             with st.container(border=True):
-                st.text(guess.nom_fr)
+                with st.container(horizontal=True):
+                    st.text(guess.nom_fr)
+                    st.image(guess.sprite,width=25)
                 with st.container(horizontal=True):
                     if guess.generation>self.answer.generation:
                         st.metric("Génération",guess.generation,delta="!=",delta_color="red",delta_arrow="down")
