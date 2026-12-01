@@ -230,16 +230,16 @@ class SearchPage:
             if results.shape[0]>0:
                 for i in range(min(10,results.shape[0])):
                     with st.container(horizontal=True):
-                        st.text(f"#{results.index[i]} {results.iloc[i]['nom_fr']}")
+                        st.text(f"#{results.index[i]} {results.iloc[i]['nom_fr']} - {results.iloc[i]['nom_en']}")
                         st.image(results.iloc[i]["sprite"],width=25)
                         st.image(self.types.loc[results.iloc[i]["type_1"],"sprite"],width=25)
                         if results.iloc[i]["type_2"]==results.iloc[i]["type_2"]:
                             st.image(self.types.loc[results.iloc[i]["type_2"],"sprite"],width=25)
                         st.text(f"(génération {results.iloc[i]['generation']})")
                 results.index.names = ["#"]
-                results.rename(columns={"id": "#", "generation": "Génération", "nom_fr": "Pokémon", "type_aj": "Type"},inplace=True)
+                results.rename(columns={"id": "#", "generation": "Génération", "nom_fr": "Pokémon", "nom_en": "Nom anglais", "type_aj": "Type"},inplace=True)
                 if results.shape[0]>10:
-                    st.dataframe(results[["Pokémon","Type","Génération"]].iloc[10:],height="content")
+                    st.dataframe(results[["Pokémon","Nom anglais","Type","Génération"]].iloc[10:],height="content")
             else:
                 st.info("Aucun résultat de recherche")
         else:
