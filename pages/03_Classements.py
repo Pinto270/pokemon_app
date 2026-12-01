@@ -184,7 +184,7 @@ class RankingsPage:
         """
         with st.expander("Types"):
             st.subheader(self.choices[self.ranking]["desc"]+"type")
-            self.pokedex["type_aj"] = None
+            self.pokedex["type_aj"] = ""
             for i in self.pokedex.index:
                 if self.pokedex.loc[i,"type_2"]==self.pokedex.loc[i,"type_2"]:
                     temp = [self.pokedex.loc[i,"type_1"],self.pokedex.loc[i,"type_2"]]
