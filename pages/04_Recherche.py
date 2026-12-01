@@ -23,6 +23,8 @@ class SearchPage:
                 self.pokedex.loc[i,"type_aj"] = "-".join(temp)
             else:
                 self.pokedex.loc[i,"type_aj"] = self.pokedex.loc[i,"type_1"]
+        self.pokedex["nom_fr_lower"] = self.pokedex["nom_fr"].str.lower()
+        self.pokedex["nom_en_lower"] = self.pokedex["nom_en"].str.lower()
         self.types = pd.read_csv(chemin_donnees+"/types.csv")
         for col in ["nom_fr","sprite","Normal","Plante","Feu","Eau","Électrik","Glace","Combat","Poison","Sol","Vol","Psy","Insecte","Roche","Spectre","Dragon","Ténèbres","Acier","Fée"]:
             assert col in self.types.columns, f"les types doit contenir la colonne '{col}'"
@@ -91,8 +93,8 @@ class SearchPage:
             ub_tot = st.number_input("Borne sup tot. stat.",min_value=self.pokedex["stat_tot"].min(),max_value=self.pokedex["stat_tot"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur")
         self.parameters = {
             "generation": gen,
-            "nom_fr": name_fr,
-            "nom_en": name_en,
+            "nom_fr": name_fr.lower(),
+            "nom_en": name_en.lower(),
             "type_1": type_1,
             "type_2": type_2,
             "type_exact": exact_type,
@@ -133,10 +135,10 @@ class SearchPage:
             results = results[results.generation==self.parameters["generation"]]
             query.append(f"génération = {self.parameters['generation']}")
         if len(self.parameters["nom_fr"])>0:
-            results = results[results.nom_fr.str.contains(self.parameters["nom_fr"])]
+            results = results[results.nom_fr_lower.str.contains(self.parameters["nom_fr"])]
             query.append(f"nom (français) contient '{self.parameters['nom_fr']}'")
         if len(self.parameters["nom_en"])>0:
-            results = results[results.nom_en.str.contains(self.parameters["nom_en"])]
+            results = results[results.nom_en_lower.str.contains(self.parameters["nom_en"])]
             query.append(f"nom (anglais) contient '{self.parameters['nom_en']}'")
         if self.parameters["type_1"] is not None:
             if self.parameters["type_2"] is not None:
