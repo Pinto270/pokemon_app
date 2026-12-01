@@ -237,7 +237,7 @@ class SearchPage:
                 results.index.names = ["#"]
                 results.rename(columns={"id": "#", "generation": "Génération", "nom_fr": "Pokémon", "type_aj": "Type"},inplace=True)
                 if results.shape[0]>10:
-                    st.dataframe(results[["Pokémon","Type","Génération"]].iloc[10:])
+                    st.dataframe(results[["Pokémon","Type","Génération"]].iloc[10:],height="content")
             else:
                 st.info("Aucun résultat de recherche")
         else:
