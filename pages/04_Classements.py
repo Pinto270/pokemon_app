@@ -116,12 +116,12 @@ class RankingsPage:
         self.general()
         self.by_generation()
         self.by_type()
+        variables = list(self.choices.keys())+list(self.cat_var.keys())
         if self.ranking!="Nb de Pokémons":
-            variables = list(self.choices.keys())+list(self.cat_var.keys())
             variables.remove("Nb de Pokémons")
-            variables.remove(self.ranking)
-            for var in variables:
-                self.by_variable(var)
+        variables.remove(self.ranking)
+        for var in variables:
+            self.by_variable(var)
 
     def general(self):
         """
