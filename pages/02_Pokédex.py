@@ -39,7 +39,7 @@ class PokedexPage:
         assert isinstance(chemin_donnees,str), f"chemin_donnees doit être un str, pas {type(chemin_donnees)}"
         self.pokedex = pd.read_csv(chemin_donnees+"/pokedex.csv",index_col=0)
         assert self.pokedex.index.names==["id"], "le pokédex doit avoir 'id' pour index"
-        for col in ["generation","categorie","nom_fr","nom_en","sprite","type_1","type_2","stat_pv","stat_att","stat_def","stat_att_spe","stat_def_spe","stat_vit","stat_tot","pre_evolution","evolution","taille_m","poids_kg"]:
+        for col in ["generation","categorie","nom_fr","nom_en","sprite","type_1","type_2","stat_pv","stat_att","stat_def","stat_att_spe","stat_def_spe","stat_vit","stat_tot","pre_evolution","evolution","taille_m","poids_kg","bebe","legendaire","mythique","diff_genres","desc_black","desc_white","desc_x","desc_y","desc_omega-ruby","desc_alpha-sapphire","desc_lets-go-pikachu","desc_lets-go-eevee","desc_sword","desc_shield","desc_brilliant-diamond","desc_shining-pearl","desc_scarlet","desc_violet","desc_legends-za","desc_sun","desc_moon","desc_ultra-sun","desc_ultra-moon","desc_legends-arceus"]:
             assert col in self.pokedex.columns, f"le pokédex doit contenir la colonne '{col}'"
         self.types = pd.read_csv(chemin_donnees+"/types.csv")
         for col in ["nom_fr","sprite","Normal","Plante","Feu","Eau","Électrik","Glace","Combat","Poison","Sol","Vol","Psy","Insecte","Roche","Spectre","Dragon","Ténèbres","Acier","Fée"]:
@@ -100,6 +100,12 @@ class PokedexPage:
                 st.text(f"Taille : {pokemon.taille_m} m")
                 st.text(f"Poids : {pokemon.poids_kg} kg")
                 st.text(f"{pokemon.sexe_f} % femelle ; {pokemon.sexe_m} % mâle")
+                if pokemon.bebe:
+                    st.text("Bébé Pokémon")
+                if pokemon.legendaire:
+                    st.text("Pokémon légendaire")
+                if pokemon.mythique:
+                    st.text("Pokémon mythique")
             else:
                 col1, col2 = st.columns(2)
                 with col1:
@@ -116,6 +122,12 @@ class PokedexPage:
                         st.text(f"Taille : {pokemon.taille_m} m")
                         st.text(f"Poids : {pokemon.poids_kg} kg")
                         st.text(f"{pokemon.sexe_f} % femelle ; {pokemon.sexe_m} % mâle")
+                        if pokemon.bebe:
+                            st.text("Bébé Pokémon")
+                        if pokemon.legendaire:
+                            st.text("Pokémon légendaire")
+                        if pokemon.mythique:
+                            st.text("Pokémon mythique")
         st.text("")
         with st.container():
             st.markdown("**Évolution**")
@@ -177,6 +189,12 @@ class PokedexPage:
                     with st.container(horizontal=True):
                         st.image(self.types.loc[t[0],"sprite"],width=25)
                         st.markdown(f"x{t[1]}")
+        st.text("")
+        with st.container():
+            st.markdown("**Descriptions**")
+            for desc in ["desc_black","desc_white","desc_x","desc_y","desc_omega-ruby","desc_alpha-sapphire","desc_lets-go-pikachu","desc_lets-go-eevee","desc_sword","desc_shield","desc_brilliant-diamond","desc_shining-pearl","desc_scarlet","desc_violet","desc_legends-za","desc_sun","desc_moon","desc_ultra-sun","desc_ultra-moon","desc_legends-arceus"]:
+                if pokemon[desc]==pokemon[desc]:
+                    st.markdown(f"*{desc.replace("desc_","")}* : {pokemon[desc]}")
 
 
 pokedex = PokedexPage()

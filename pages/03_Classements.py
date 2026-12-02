@@ -38,7 +38,7 @@ class RankingsPage:
         """
         assert isinstance(chemin_donnees,str), f"chemin_donnees doit être un str, pas {type(chemin_donnees)}"
         self.pokedex = pd.read_csv(chemin_donnees+"/pokedex.csv")
-        for col in ["id","generation","nom_fr","type_1","type_2","stat_pv","stat_att","stat_def","stat_att_spe","stat_def_spe","stat_vit","stat_tot","taille_m","poids_kg"]:
+        for col in ["id","generation","nom_fr","type_1","type_2","stat_pv","stat_att","stat_def","stat_att_spe","stat_def_spe","stat_vit","stat_tot","taille_m","poids_kg","bebe","legendaire","mythique","diff_genres"]:
             assert col in self.pokedex.columns, f"le pokédex doit contenir la colonne '{col}'"
 
     def header(self):
@@ -67,6 +67,12 @@ class RankingsPage:
             "Défense spéciale": {"col": "stat_def_spe", "desc": "Stat de défense spéciale par "},
             "Vitesse": {"col": "stat_vit", "desc": "Stat de vitesse par "},
             "Total des stats": {"col": "stat_tot", "desc": "Total des stats par "}
+        }
+        self.cat_var = {
+            "Bébé Pokémon": "bebe",
+            "Pokémon légendaire": "legendaire",
+            "Pokémon mythique": "mythique",
+            "Différences de genre": "diff_genres"
         }
         self.ranking = st.selectbox("Classement",options=self.choices.keys(),placeholder="Sélectionner un classement")
         if st.button("Sélectionner"):
@@ -111,7 +117,7 @@ class RankingsPage:
         self.by_generation()
         self.by_type()
         if self.ranking!="Nb de Pokémons":
-            variables = list(self.choices.keys())
+            variables = list(self.choices.keys())+list(self.cat_var.keys())
             variables.remove("Nb de Pokémons")
             variables.remove(self.ranking)
             for var in variables:
@@ -226,27 +232,45 @@ class RankingsPage:
             variable: variable à considérer
         """
         assert isinstance(variable,str), f"variable doit être un str, pas {type(variable)}"
-        assert variable in self.choices and variable!="Nb de Pokémons" and variable!=self.ranking, "variable n'est pas valide"
+        assert variable in list(self.choices.keys())+list(self.cat_var.keys()) and variable!="Nb de Pokémons" and variable!=self.ranking, "variable n'est pas valide"
         with st.expander(variable):
             st.subheader(self.choices[self.ranking]["desc"]+variable)
             col = self.choices[self.ranking]["col"]
-            var_col = self.choices[variable]["col"]
-            self.pokedex[var_col+"_bin"] = quantile_grouping(self.pokedex[var_col])
-            if self.ranking=="Nb de Pokémons":
-                rank = self.pokedex.sort_values(var_col,ascending=True)[[var_col+"_bin",col]].groupby(var_col+"_bin",sort=False).count().reset_index()
+            if variable in self.choices:
+                var_col = self.choices[variable]["col"]
+                self.pokedex[var_col+"_bin"] = quantile_grouping(self.pokedex[var_col])
+                if self.ranking=="Nb de Pokémons":
+                    rank = self.pokedex.sort_values(var_col,ascending=True)[[var_col+"_bin",col]].groupby(var_col+"_bin",sort=False).count().reset_index()
+                else:
+                    rank = self.pokedex.sort_values(var_col,ascending=True)[[var_col+"_bin",col]].groupby(var_col+"_bin",sort=False).mean().reset_index()
+                fig, ax = plt.subplots()
+                bars = ax.bar(rank[var_col+"_bin"],rank[col])
+                if self.ranking=="Nb de Pokémons":
+                    ax.bar_label(bars,padding=3)
+                else:
+                    ax.bar_label(bars,padding=3,fmt="%.2f")
+                ax.set_ylim(top=max(rank[col])*1.10)
+                plt.xticks(rotation=90)
+                ax.set_xlabel(variable)
+                ax.set_ylabel(self.ranking)
+                st.pyplot(fig)
             else:
-                rank = self.pokedex.sort_values(var_col,ascending=True)[[var_col+"_bin",col]].groupby(var_col+"_bin",sort=False).mean().reset_index()
-            fig, ax = plt.subplots()
-            bars = ax.bar(rank[var_col+"_bin"],rank[col])
-            if self.ranking=="Nb de Pokémons":
-                ax.bar_label(bars,padding=3)
-            else:
-                ax.bar_label(bars,padding=3,fmt="%.2f")
-            ax.set_ylim(top=max(rank[col])*1.10)
-            plt.xticks(rotation=90)
-            ax.set_xlabel(variable)
-            ax.set_ylabel(self.ranking)
-            st.pyplot(fig)
+                var_col = self.cat_var[variable]
+                if self.ranking=="Nb de Pokémons":
+                    rank = self.pokedex.sort_values(var_col,ascending=True)[[var_col,col]].groupby(var_col,sort=False).count().reset_index()
+                else:
+                    rank = self.pokedex.sort_values(var_col,ascending=True)[[var_col,col]].groupby(var_col,sort=False).mean().reset_index()
+                rank[var_col] = rank[var_col].astype(str)
+                fig, ax = plt.subplots()
+                bars = ax.bar(rank[var_col],rank[col])
+                if self.ranking=="Nb de Pokémons":
+                    ax.bar_label(bars,padding=3)
+                else:
+                    ax.bar_label(bars,padding=3,fmt="%.2f")
+                ax.set_ylim(top=max(rank[col])*1.10)
+                ax.set_xlabel(variable)
+                ax.set_ylabel(self.ranking)
+                st.pyplot(fig)
 
 
 rankings = RankingsPage()

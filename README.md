@@ -6,4 +6,4 @@ Ce site contient 4 pages. Utilisez le menu sur la gauche pour passer d'une page 
 * **Classements** : classements des Pokémons selon différentes variables.
 * **Recherche** : recherche de Pokémons.
 
-Les données proviennent de [Tyradex](https://tyradex.app).
+Les données proviennent de [Tyradex](https://tyradex.app) et de [PokéAPI](https://pokeapi.co).
