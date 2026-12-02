@@ -1,3 +1,4 @@
+import yaml
 import pandas as pd
 import streamlit as st
 
@@ -25,12 +26,15 @@ class SearchPage:
                 self.pokedex.loc[i,"type_aj"] = self.pokedex.loc[i,"type_1"]
         self.pokedex["nom_fr_lower"] = self.pokedex["nom_fr"].str.lower()
         self.pokedex["nom_en_lower"] = self.pokedex["nom_en"].str.lower()
+        with open(chemin_donnees+"/const.yaml","r") as f:
+            const = yaml.safe_load(f)
+        assert "types" in const, "les constantes doivent contenir 'types'"
+        assert isinstance(const["types"],(list,tuple)), f"les types doivent être une list, pas {type(const['types'])}"
+        self.types_list = const["types"]
         self.types = pd.read_csv(chemin_donnees+"/types.csv")
-        for col in ["nom_fr","sprite","Normal","Plante","Feu","Eau","Électrik","Glace","Combat","Poison","Sol","Vol","Psy","Insecte","Roche","Spectre","Dragon","Ténèbres","Acier","Fée"]:
+        for col in ["nom_fr","sprite"]+self.types_list:
             assert col in self.types.columns, f"les types doit contenir la colonne '{col}'"
         self.types.set_index("nom_fr",inplace=True)
-        self.types_list = ["Normal","Plante","Feu","Eau","Électrik","Glace","Combat","Poison","Sol","Vol","Psy","Insecte","Roche","Spectre","Dragon","Ténèbres","Acier","Fée"]
-        self.types_list.sort()
 
     def header(self):
         """

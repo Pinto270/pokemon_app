@@ -4,3 +4,4 @@ pandas==2.2.2
 matplotlib==3.9.1
 streamlit==1.63.0
 streamlit-js-eval==1.0.0
+PyYAML==6.0.3

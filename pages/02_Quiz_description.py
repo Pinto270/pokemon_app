@@ -1,3 +1,4 @@
+import yaml
 import random
 import pandas as pd
 import streamlit as st
@@ -56,9 +57,14 @@ class DescriptionPage:
             chemin_donnees: chemin du dossier des données
         """
         assert isinstance(chemin_donnees,str), f"chemin_donnees doit être un str, pas {type(chemin_donnees)}"
+        with open(chemin_donnees+"/const.yaml","r") as f:
+            const = yaml.safe_load(f)
+        assert "jeux" in const, "les constantes doivent contenir 'jeux'"
+        assert isinstance(const["jeux"],dict), f"les jeux doivent être une dict, pas {type(const['jeux'])}"
+        self.games = const["jeux"]
         self.pokedex = pd.read_csv(chemin_donnees+"/pokedex.csv",index_col=0)
         assert self.pokedex.index.names==["id"], "le pokédex doit avoir 'id' pour index"
-        for col in ["nom_fr","sprite","generation","desc_black","desc_white","desc_x","desc_y","desc_omega-ruby","desc_alpha-sapphire","desc_lets-go-pikachu","desc_lets-go-eevee","desc_sword","desc_shield","desc_brilliant-diamond","desc_shining-pearl","desc_scarlet","desc_violet","desc_legends-za","desc_sun","desc_moon","desc_ultra-sun","desc_ultra-moon","desc_legends-arceus"]:
+        for col in ["nom_fr","sprite","generation"]+["desc_"+game for game in self.games]:
             assert col in self.pokedex.columns, f"le pokédex doit contenir la colonne '{col}'"
         self.generation_list = self.pokedex.generation.unique()
         self.finished = False
@@ -83,6 +89,7 @@ class DescriptionPage:
             self.pokedex = self.pokedex[self.pokedex.generation.isin(gens)]
         full_list = self.pokedex.index.to_list()
         self.nb_rondes = st.number_input("Nombre de rondes",min_value=1,max_value=len(full_list),value=min(10,len(full_list)))
+        nb_descs = st.number_input("Nombre de descriptions",min_value=1,max_value=3)
         if st.button("Lancer la partie"):
             random.shuffle(full_list)
             st.session_state.indice = 0
@@ -93,15 +100,10 @@ class DescriptionPage:
             self.answers = []
             self.pokemons = []
             for choix in full_list:
-                var = random.choice(["desc_black","desc_white","desc_x","desc_y","desc_omega-ruby","desc_alpha-sapphire","desc_lets-go-pikachu","desc_lets-go-eevee","desc_sword","desc_shield","desc_brilliant-diamond","desc_shining-pearl","desc_scarlet","desc_violet","desc_legends-za","desc_sun","desc_moon","desc_ultra-sun","desc_ultra-moon","desc_legends-arceus"])
-                desc = self.pokedex.loc[choix,var]
-                count = 1
-                while desc!=desc and count<5:
-                    var = random.choice(["desc_black","desc_white","desc_x","desc_y","desc_omega-ruby","desc_alpha-sapphire","desc_lets-go-pikachu","desc_lets-go-eevee","desc_sword","desc_shield","desc_brilliant-diamond","desc_shining-pearl","desc_scarlet","desc_violet","desc_legends-za","desc_sun","desc_moon","desc_ultra-sun","desc_ultra-moon","desc_legends-arceus"])
-                    desc = self.pokedex.loc[choix,var]
-                    count += 1
-                if desc==desc:
-                    self.pokemons.append({"nom": self.pokedex.loc[choix,"nom_fr"], "sprite": self.pokedex.loc[choix,"sprite"], "generation": self.pokedex.loc[choix,"generation"], "var": var, "desc": desc})
+                descs = [(name,self.pokedex.loc[choix,"desc_"+game]) for game,name in self.games.items() if self.pokedex.loc[choix,"desc_"+game]==self.pokedex.loc[choix,"desc_"+game]]
+                if len(descs)>=nb_descs:
+                    random.shuffle(descs)
+                    self.pokemons.append({"nom": self.pokedex.loc[choix,"nom_fr"], "sprite": self.pokedex.loc[choix,"sprite"], "generation": self.pokedex.loc[choix,"generation"], "games": [desc[0] for desc in descs[:nb_descs]], "descs": [desc[1] for desc in descs[:nb_descs]]})
                 if len(self.pokemons)==self.nb_rondes:
                     break
             return True
@@ -126,8 +128,8 @@ class DescriptionPage:
         st.text("")
         st.markdown(f"**Pokémon #{st.session_state.indice+1}**")
         pokemon = self.pokemons[st.session_state.indice]
-        desc = pokemon["desc"].replace(pokemon["nom"],"###").replace(pokemon["nom"].lower(),"###")
-        st.text(desc)
+        for desc in pokemon["descs"]:
+            st.text(desc.replace(pokemon["nom"],"###").replace(pokemon["nom"].lower(),"###"))
         if st.checkbox("Indice...",key=f"clue_quiz_{st.session_state.indice}"):
             self.clues[st.session_state.indice] = True
             st.markdown(f"**Génération** : {pokemon['generation']}")
@@ -148,7 +150,7 @@ class DescriptionPage:
                     st.text("Mauvaise réponse...")
             st.subheader(pokemon["nom"])
             st.image(pokemon["sprite"],width=250)
-            st.markdown(f"La description provient de *Pokémon {pokemon['var'].replace('desc_','')}*.")
+            st.markdown(f"Les descriptions proviennent de *{', '.join(pokemon['games'])}*.")
             st.text("")
             st.subheader("Score : {}/{} ({:.1f}%)".format(st.session_state.score,2*self.nb_rondes,100*st.session_state.score/(2*self.nb_rondes)))
             if st.session_state.indice==self.nb_rondes-1:
@@ -164,8 +166,8 @@ class DescriptionPage:
         """
         st.markdown(f"**Pokémon #{st.session_state.indice+1}**")
         pokemon = self.pokemons[st.session_state.indice]
-        desc = pokemon["desc"].replace(pokemon["nom"],"###").replace(pokemon["nom"].lower(),"###")
-        st.text(desc)
+        for desc in pokemon["descs"]:
+            st.text(desc.replace(pokemon["nom"],"###").replace(pokemon["nom"].lower(),"###"))
         if st.checkbox("Indice...",key=f"clue_quiz_{st.session_state.indice}"):
             self.clues[st.session_state.indice] = True
             st.markdown(f"**Génération** : {pokemon['generation']}")
@@ -181,7 +183,7 @@ class DescriptionPage:
             st.text("Mauvaise réponse...")
         st.subheader(pokemon["nom"])
         st.image(pokemon["sprite"],width=250)
-        st.markdown(f"La description provient de *Pokémon {pokemon['var'].replace('desc_','')}*.")
+        st.markdown(f"La description provient de *{', '.join(pokemon['games'])}*.")
         st.text("")
         st.subheader("Score : {}/{} ({:.1f}%)".format(st.session_state.score,2*self.nb_rondes,100*st.session_state.score/(2*self.nb_rondes)))
         st.info("Partie terminée")
