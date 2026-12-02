@@ -14,7 +14,7 @@ class QuizPage:
         assert isinstance(chemin_donnees,str), f"chemin_donnees doit être un str, pas {type(chemin_donnees)}"
         self.pokedex = pd.read_csv(chemin_donnees+"/pokedex.csv",index_col=0)
         assert self.pokedex.index.names==["id"], "le pokédex doit avoir 'id' pour index"
-        for col in ["generation","categorie","nom_fr","sprite","type_1","type_2","stat_tot","pre_evolution","evolution","taille_m","poids_kg"]:
+        for col in ["generation","categorie","nom_fr","sprite","type_1","type_2","stat_tot","taille_m","poids_kg"]:
             assert col in self.pokedex.columns, f"le pokédex doit contenir la colonne '{col}'"
         self.types = pd.read_csv(chemin_donnees+"/types.csv")
         for col in ["nom_fr","sprite"]:
