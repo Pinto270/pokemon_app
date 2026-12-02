@@ -101,7 +101,7 @@ class DescriptionPage:
                     desc = self.pokedex.loc[choix,var]
                     count += 1
                 if desc==desc:
-                    self.pokemons.append({"nom": self.pokedex.loc[choix,"nom_fr"], "sprite": self.pokedex.loc[choix,"sprite"], "generation": self.pokedex.loc[choix,"generation"], "desc": desc})
+                    self.pokemons.append({"nom": self.pokedex.loc[choix,"nom_fr"], "sprite": self.pokedex.loc[choix,"sprite"], "generation": self.pokedex.loc[choix,"generation"], "var": var, "desc": desc})
                 if len(self.pokemons)==self.nb_rondes:
                     break
             return True
@@ -148,6 +148,7 @@ class DescriptionPage:
                     st.text("Mauvaise réponse...")
             st.subheader(pokemon["nom"])
             st.image(pokemon["sprite"],width=250)
+            st.markdown(f"La description provient de *Pokémon {pokemon['var'].replace('desc_','')}*.")
             st.text("")
             st.subheader("Score : {}/{} ({:.1f}%)".format(st.session_state.score,2*self.nb_rondes,100*st.session_state.score/(2*self.nb_rondes)))
             if st.session_state.indice==self.nb_rondes-1:
@@ -180,6 +181,7 @@ class DescriptionPage:
             st.text("Mauvaise réponse...")
         st.subheader(pokemon["nom"])
         st.image(pokemon["sprite"],width=250)
+        st.markdown(f"La description provient de *Pokémon {pokemon['var'].replace('desc_','')}*.")
         st.text("")
         st.subheader("Score : {}/{} ({:.1f}%)".format(st.session_state.score,2*self.nb_rondes,100*st.session_state.score/(2*self.nb_rondes)))
         st.info("Partie terminée")
