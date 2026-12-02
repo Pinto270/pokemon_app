@@ -1,3 +1,4 @@
+import yaml
 import random
 import pandas as pd
 import streamlit as st
@@ -56,9 +57,14 @@ class DescriptionPage:
             chemin_donnees: chemin du dossier des données
         """
         assert isinstance(chemin_donnees,str), f"chemin_donnees doit être un str, pas {type(chemin_donnees)}"
+        with open(chemin_donnees+"/const.yaml","r") as f:
+            const = yaml.safe_load(f)
+        assert "jeux" in const, "les constantes doivent contenir 'jeux'"
+        assert isinstance(const["jeux"],(list,tuple)), f"les jeux doivent être une list, pas {type(const['jeux'])}"
+        self.games = const["jeux"]
         self.pokedex = pd.read_csv(chemin_donnees+"/pokedex.csv",index_col=0)
         assert self.pokedex.index.names==["id"], "le pokédex doit avoir 'id' pour index"
-        for col in ["nom_fr","sprite","generation","desc_black","desc_white","desc_x","desc_y","desc_omega-ruby","desc_alpha-sapphire","desc_lets-go-pikachu","desc_lets-go-eevee","desc_sword","desc_shield","desc_brilliant-diamond","desc_shining-pearl","desc_scarlet","desc_violet","desc_legends-za","desc_sun","desc_moon","desc_ultra-sun","desc_ultra-moon","desc_legends-arceus"]:
+        for col in ["nom_fr","sprite","generation"]+["desc_"+game for game in self.games]:
             assert col in self.pokedex.columns, f"le pokédex doit contenir la colonne '{col}'"
         self.generation_list = self.pokedex.generation.unique()
         self.finished = False
@@ -93,11 +99,11 @@ class DescriptionPage:
             self.answers = []
             self.pokemons = []
             for choix in full_list:
-                var = random.choice(["desc_black","desc_white","desc_x","desc_y","desc_omega-ruby","desc_alpha-sapphire","desc_lets-go-pikachu","desc_lets-go-eevee","desc_sword","desc_shield","desc_brilliant-diamond","desc_shining-pearl","desc_scarlet","desc_violet","desc_legends-za","desc_sun","desc_moon","desc_ultra-sun","desc_ultra-moon","desc_legends-arceus"])
+                var = random.choice(["desc_"+game for game in self.games])
                 desc = self.pokedex.loc[choix,var]
                 count = 1
                 while desc!=desc and count<5:
-                    var = random.choice(["desc_black","desc_white","desc_x","desc_y","desc_omega-ruby","desc_alpha-sapphire","desc_lets-go-pikachu","desc_lets-go-eevee","desc_sword","desc_shield","desc_brilliant-diamond","desc_shining-pearl","desc_scarlet","desc_violet","desc_legends-za","desc_sun","desc_moon","desc_ultra-sun","desc_ultra-moon","desc_legends-arceus"])
+                    var = random.choice(["desc_"+game for game in self.games])
                     desc = self.pokedex.loc[choix,var]
                     count += 1
                 if desc==desc:

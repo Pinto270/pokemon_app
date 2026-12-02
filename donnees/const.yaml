@@ -1,0 +1,41 @@
+types:
+  - Acier
+  - Combat
+  - Dragon
+  - Eau
+  - Électrik
+  - Feu
+  - Fée
+  - Glace
+  - Insecte
+  - Normal
+  - Plante
+  - Poison
+  - Psy
+  - Roche
+  - Sol
+  - Spectre
+  - Ténèbres
+  - Vol
+
+jeux:
+ - black
+ - white
+ - x
+ - y
+ - omega-ruby
+ - alpha-sapphire
+ - lets-go-pikachu
+ - lets-go-eevee
+ - sword
+ - shield
+ - brilliant-diamond
+ - shining-pearl
+ - scarlet
+ - violet
+ - legends-za
+ - sun
+ - moon
+ - ultra-sun
+ - ultra-moon
+ - legends-arceus

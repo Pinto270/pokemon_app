@@ -1,3 +1,4 @@
+import yaml
 import pandas as pd
 import streamlit as st
 from streamlit_js_eval import streamlit_js_eval
@@ -37,12 +38,20 @@ class PokedexPage:
             chemin_donnees: chemin du dossier des données
         """
         assert isinstance(chemin_donnees,str), f"chemin_donnees doit être un str, pas {type(chemin_donnees)}"
+        with open(chemin_donnees+"/const.yaml","r") as f:
+            const = yaml.safe_load(f)
+        assert "jeux" in const, "les constantes doivent contenir 'jeux'"
+        assert isinstance(const["jeux"],(list,tuple)), f"les jeux doivent être une list, pas {type(const['jeux'])}"
+        self.games = const["jeux"]
         self.pokedex = pd.read_csv(chemin_donnees+"/pokedex.csv",index_col=0)
         assert self.pokedex.index.names==["id"], "le pokédex doit avoir 'id' pour index"
-        for col in ["generation","categorie","nom_fr","nom_en","sprite","type_1","type_2","stat_pv","stat_att","stat_def","stat_att_spe","stat_def_spe","stat_vit","stat_tot","pre_evolution","evolution","taille_m","poids_kg","bebe","legendaire","mythique","diff_genres","desc_black","desc_white","desc_x","desc_y","desc_omega-ruby","desc_alpha-sapphire","desc_lets-go-pikachu","desc_lets-go-eevee","desc_sword","desc_shield","desc_brilliant-diamond","desc_shining-pearl","desc_scarlet","desc_violet","desc_legends-za","desc_sun","desc_moon","desc_ultra-sun","desc_ultra-moon","desc_legends-arceus"]:
+        for col in ["generation","categorie","nom_fr","nom_en","sprite","type_1","type_2","stat_pv","stat_att","stat_def","stat_att_spe","stat_def_spe","stat_vit","stat_tot","pre_evolution","evolution","taille_m","poids_kg","bebe","legendaire","mythique","diff_genres"]+["desc_"+game for game in self.games]:
             assert col in self.pokedex.columns, f"le pokédex doit contenir la colonne '{col}'"
+        assert "types" in const, "les constantes doivent contenir 'types'"
+        assert isinstance(const["types"],(list,tuple)), f"les types doivent être une list, pas {type(const['types'])}"
+        self.types_list = const["types"]
         self.types = pd.read_csv(chemin_donnees+"/types.csv")
-        for col in ["nom_fr","sprite","Normal","Plante","Feu","Eau","Électrik","Glace","Combat","Poison","Sol","Vol","Psy","Insecte","Roche","Spectre","Dragon","Ténèbres","Acier","Fée"]:
+        for col in ["nom_fr","sprite"]+self.types_list:
             assert col in self.types.columns, f"les types doit contenir la colonne '{col}'"
         self.types.set_index("nom_fr",inplace=True)
 
@@ -168,7 +177,7 @@ class PokedexPage:
         with st.container():
             st.markdown("**Sensibilités**")
             sensibilities = {"weaknesses": [], "resistances": []}
-            for t in ["Normal","Plante","Feu","Eau","Électrik","Glace","Combat","Poison","Sol","Vol","Psy","Insecte","Roche","Spectre","Dragon","Ténèbres","Acier","Fée"]:
+            for t in self.types_list:
                 temp = self.types.loc[pokemon.type_1,t]
                 if pokemon.type_2==pokemon.type_2:
                     temp *= self.types.loc[pokemon.type_2,t]
@@ -192,7 +201,7 @@ class PokedexPage:
         st.text("")
         with st.container():
             st.markdown("**Descriptions**")
-            for desc in ["desc_black","desc_white","desc_x","desc_y","desc_omega-ruby","desc_alpha-sapphire","desc_lets-go-pikachu","desc_lets-go-eevee","desc_sword","desc_shield","desc_brilliant-diamond","desc_shining-pearl","desc_scarlet","desc_violet","desc_legends-za","desc_sun","desc_moon","desc_ultra-sun","desc_ultra-moon","desc_legends-arceus"]:
+            for desc in ["desc_"+game for game in self.games]:
                 if pokemon[desc]==pokemon[desc]:
                     st.markdown(f"*{desc.replace("desc_","")}* : {pokemon[desc]}")
 
