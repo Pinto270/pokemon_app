@@ -41,7 +41,7 @@ class PokedexPage:
         with open(chemin_donnees+"/const.yaml","r") as f:
             const = yaml.safe_load(f)
         assert "jeux" in const, "les constantes doivent contenir 'jeux'"
-        assert isinstance(const["jeux"],(list,tuple)), f"les jeux doivent être une list, pas {type(const['jeux'])}"
+        assert isinstance(const["jeux"],dict), f"les jeux doivent être un dict, pas {type(const['jeux'])}"
         self.games = const["jeux"]
         self.pokedex = pd.read_csv(chemin_donnees+"/pokedex.csv",index_col=0)
         assert self.pokedex.index.names==["id"], "le pokédex doit avoir 'id' pour index"
@@ -201,9 +201,9 @@ class PokedexPage:
         st.text("")
         with st.container():
             st.markdown("**Descriptions**")
-            for desc in ["desc_"+game for game in self.games]:
-                if pokemon[desc]==pokemon[desc]:
-                    st.markdown(f"*{desc.replace("desc_","")}* : {pokemon[desc]}")
+            for game,name in self.games.items():
+                if pokemon["desc_"+game]==pokemon["desc_"+game]:
+                    st.markdown(f"*{name}* : {pokemon['desc_'+game]}")
 
 
 pokedex = PokedexPage()
