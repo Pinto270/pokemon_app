@@ -59,7 +59,7 @@ with st.container():
     st.markdown("* **Pokédex** : informations sur tous les Pokémons.")
     st.markdown("* **Classements** : classements des Pokémons selon différentes variables.")
     st.markdown("* **Recherche** : recherche de Pokémons.")
-    st.markdown("Les données proviennent de [Tyradex](https://tyradex.app).")
+    st.markdown("Les données proviennent de [Tyradex](https://tyradex.app) et de [PokéAPI](https://pokeapi.co).")
 
 pokedex = pd.read_csv("donnees/pokedex.csv",index_col=0)
 image(pokedex)

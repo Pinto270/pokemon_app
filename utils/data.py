@@ -90,6 +90,46 @@ def get_pokedex() -> pd.DataFrame:
 
 
 @st.cache_data(ttl=3600,max_entries=1000,show_spinner=False)
+def get_full_pokedex() -> pd.DataFrame:
+    """
+    Fonction qui récupère les données des Pokémons (complètes). 
+
+    Sortie
+        données complètes des Pokémons
+    """
+    df = get_pokedex()
+    if df is not None:
+        data1, data2 = [], []
+        for i in df.index:
+            try:
+                response = requests.get(f"https://pokeapi.co/api/v2/pokemon-species/{i}")
+                pokemon = response.json()
+                data1.append({
+                    "id": i,
+                    "bebe": pokemon.get("is_baby"),
+                    "legendaire": pokemon.get("is_legendary"),
+                    "mythique": pokemon.get("is_mythical"),
+                    "diff_genres": pokemon.get("has_gender_differences")
+                })
+                temp = {"id": i}
+                for elmt in pokemon.get("flavor_text_entries",[]):
+                    if elmt.get("language",{}).get("name")=="fr" and elmt.get("flavor_text") is not None and elmt.get("version",{}).get("name") is not None:
+                        temp[elmt["version"]["name"]] = elmt["flavor_text"].strip().replace("\n"," ")
+                data2.append(temp)
+            except Exception:
+                data1.append({"id": i})
+                data2.append({"id": i})
+                print(f"Erreur avec Pokémon {i} {df.loc[i,'nom_fr']}")
+        df1 = pd.DataFrame(data1).set_index("id")
+        df2 = pd.DataFrame(data2).set_index("id")
+        cols = list(df2.columns)
+        df2.rename(columns={col: "desc_"+col for col in cols},inplace=True)
+        return pd.merge(pd.merge(df,df1,how="left",left_index=True,right_index=True),df2,how="left",left_index=True,right_index=True)
+    else:
+        return None
+
+
+@st.cache_data(ttl=3600,max_entries=1000,show_spinner=False)
 def get_types() -> pd.DataFrame:
     """
     Fonction qui récupère les données des types. 
