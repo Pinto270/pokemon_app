@@ -13,7 +13,7 @@ class SearchPage:
         assert isinstance(chemin_donnees,str), f"chemin_donnees doit être un str, pas {type(chemin_donnees)}"
         self.pokedex = pd.read_csv(chemin_donnees+"/pokedex.csv",index_col=0)
         assert self.pokedex.index.names==["id"], "le pokédex doit avoir 'id' pour index"
-        for col in ["generation","categorie","nom_fr","nom_en","sprite","type_1","type_2","stat_pv","stat_att","stat_def","stat_att_spe","stat_def_spe","stat_vit","stat_tot","pre_evolution","evolution","taille_m","poids_kg"]:
+        for col in ["generation","categorie","nom_fr","nom_en","sprite","type_1","type_2","stat_pv","stat_att","stat_def","stat_att_spe","stat_def_spe","stat_vit","stat_tot","pre_evolution","evolution","taille_m","poids_kg","bebe","legendaire","mythique","diff_genres"]:
             assert col in self.pokedex.columns, f"le pokédex doit contenir la colonne '{col}'"
         self.pokedex["type_aj"] = ""
         for i in self.pokedex.index:
@@ -58,8 +58,18 @@ class SearchPage:
                 type_2 = st.selectbox("Type additionnel",options=[t for t in self.types_list if t!=type_1],index=None,help="Sélectionner un type",placeholder="Sélectionner un type",disabled=type_1 is None)
             exact_type = st.toggle("Type exact",disabled=type_1 is None)
         with st.container(border=True,horizontal=True):
-            has_pre = st.selectbox("A une pré-évolution",options=["Oui","Non"],index=None,help="Sélectionner une option",placeholder="Sélectionner une option")
-            has_evo = st.selectbox("A une évolution",options=["Oui","Non"],index=None,help="Sélectionner une option",placeholder="Sélectionner une option")
+            has_pre = st.selectbox("A une pré-évolution?",options=["Oui","Non"],index=None,help="Sélectionner une option",placeholder="Sélectionner une option")
+            has_evo = st.selectbox("A une évolution?",options=["Oui","Non"],index=None,help="Sélectionner une option",placeholder="Sélectionner une option")
+        with st.container(horizontal=True):
+            with st.container(border=True):
+                is_legendary = st.selectbox("Est un Pokémon légendaire?",options=["Oui","Non"],index=None,help="Sélectionner une option",placeholder="Sélectionner une option")
+            with st.container(border=True):
+                is_mythical = st.selectbox("Est un Pokémon mythique?",options=["Oui","Non"],index=None,help="Sélectionner une option",placeholder="Sélectionner une option")
+        with st.container(horizontal=True):
+            with st.container(border=True):
+                is_baby = st.selectbox("Est un bébé Pokémon?",options=["Oui","Non"],index=None,help="Sélectionner une option",placeholder="Sélectionner une option")
+            with st.container(border=True):
+                has_diff = st.selectbox("A des différences de genre?",options=["Oui","Non"],index=None,help="Sélectionner une option",placeholder="Sélectionner une option")
         with st.container(horizontal=True):
             with st.container(border=True,horizontal=True):
                 lb_len = st.number_input("Borne inf taille (m)",min_value=self.pokedex["taille_m"].min(),max_value=self.pokedex["taille_m"].max(),value=None,format="%0.1f",help="Entrer une valeur",placeholder="Entrer une valeur")
@@ -100,6 +110,10 @@ class SearchPage:
             "type_exact": exact_type,
             "pre_evolution": has_pre,
             "evolution": has_evo,
+            "legendaire": is_legendary,
+            "mythique": is_mythical,
+            "bebe": is_baby,
+            "diff_genres": has_diff,
             "taille_m_bi": lb_len,
             "taille_m_bs": ub_len,
             "poids_kg_bi": lb_wei,
@@ -171,6 +185,30 @@ class SearchPage:
         elif self.parameters["evolution"]=="Non":
             results = results[results["evolution"].isna()]
             query.append("n'a pas d'évolution")
+        if self.parameters["legendaire"]=="Oui":
+            results = results[results["legendaire"]]
+            query.append("est un Pokémon légendaire")
+        elif self.parameters["legendaire"]=="Non":
+            results = results[~results["legendaire"]]
+            query.append("n'est pas un Pokémon légendaire")
+        if self.parameters["mythique"]=="Oui":
+            results = results[results["mythique"]]
+            query.append("est un Pokémon mythique")
+        elif self.parameters["mythique"]=="Non":
+            results = results[~results["mythique"]]
+            query.append("n'est pas un Pokémon mythique")
+        if self.parameters["bebe"]=="Oui":
+            results = results[results["bebe"]]
+            query.append("est un bébé Pokémon")
+        elif self.parameters["bebe"]=="Non":
+            results = results[~results["bebe"]]
+            query.append("n'est pas un bébé Pokémon")
+        if self.parameters["diff_genres"]=="Oui":
+            results = results[results["diff_genres"]]
+            query.append("a des différences de genre")
+        elif self.parameters["diff_genres"]=="Non":
+            results = results[~results["diff_genres"]]
+            query.append("n'a pas de différences de genre")
         if self.parameters["taille_m_bi"] is not None:
             results = results[results["taille_m"]>=self.parameters["taille_m_bi"]]
             query.append(f"taille >= {self.parameters['taille_m_bi']}")
@@ -244,6 +282,7 @@ class SearchPage:
                 st.info("Aucun résultat de recherche")
         else:
             st.error("Aucune requête de recherche")
+
 
 search = SearchPage()
 search.header()
