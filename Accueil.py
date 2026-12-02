@@ -54,8 +54,9 @@ if st.session_state.show_news:
 st.title("App Pokémon")
 
 with st.container():
-    st.text("Ce site contient 4 pages. Utilisez le menu sur la gauche pour passer d'une page à l'autre.")
-    st.markdown("* **Quiz** : devinez le Pokémon.")
+    st.text("Ce site contient 5 pages. Utilisez le menu sur la gauche pour passer d'une page à l'autre.")
+    st.markdown("* **Quiz caractéristiques** : devinez le Pokémon à l'aide de caractéristiques.")
+    st.markdown("* **Quiz description** : devinez le Pokémon à l'aide d'une description.")
     st.markdown("* **Pokédex** : informations sur tous les Pokémons.")
     st.markdown("* **Classements** : classements des Pokémons selon différentes variables.")
     st.markdown("* **Recherche** : recherche de Pokémons.")
