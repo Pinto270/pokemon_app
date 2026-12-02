@@ -3,10 +3,10 @@ import pandas as pd
 import streamlit as st
 
 
-class QuizPage:
+class FeaturesPage:
     def __init__(self, chemin_donnees: str = "./donnees"):
         """
-        Composant pour quiz Pokémon. 
+        Composant pour quiz Pokémon (caractéristiques). 
 
         Paramètre
             chemin_donnees: chemin du dossier des données
@@ -30,8 +30,8 @@ class QuizPage:
         """
         Fonction qui affiche l'en-tête de la page. 
         """
-        st.set_page_config(page_title="Quiz",page_icon="📝")
-        st.title("Devinez le Pokémon!")
+        st.set_page_config(page_title="Quiz caractéristiques",page_icon="📝")
+        st.title("Devinez le Pokémon à l'aide de caractéristiques!")
 
     def settings(self) -> bool:
         """
@@ -140,7 +140,7 @@ class QuizPage:
                 self.pokemon_list.remove(guess_pokemon)
 
 
-quiz = QuizPage()
+quiz = FeaturesPage()
 quiz.header()
 
 with st.sidebar:
