@@ -94,7 +94,7 @@ class DescriptionPage:
             random.shuffle(full_list)
             st.session_state.indice = 0
             st.session_state.score = 0
-            self.multiple_choices = self.pokedex.nom_fr.to_list()
+            self.multiple_choices = list(self.pokedex[["nom_fr","generation"]].itertuples(index=False,name=None))
             self.multiple_choices.sort()
             self.clues = [False]*self.nb_rondes
             self.answers = []
@@ -135,7 +135,11 @@ class DescriptionPage:
             st.markdown(f"**Génération** : {pokemon['generation']}")
             st.markdown(f"**Première lettre** : {pokemon['nom'][0]}")
         st.text("")
-        answer = st.selectbox("Votre réponse :",options=self.multiple_choices,index=None,key=f"answer_{st.session_state.indice}",help="Sélectionnez votre réponse, puis cliquez sur 'Soumettre'.",placeholder="Sélectionner un Pokémon")
+        if self.clues[st.session_state.indice]:
+            choices = [c[0] for c in self.multiple_choices if c[1]==pokemon['generation']]
+            answer = st.selectbox("Votre réponse :",options=choices,index=None,key=f"answer_{st.session_state.indice}",help="Sélectionnez votre réponse, puis cliquez sur 'Soumettre'.",placeholder="Sélectionner un Pokémon")
+        else:
+            answer = st.selectbox("Votre réponse :",options=[c[0] for c in self.multiple_choices],index=None,key=f"answer_{st.session_state.indice}",help="Sélectionnez votre réponse, puis cliquez sur 'Soumettre'.",placeholder="Sélectionner un Pokémon")
         if st.button("Soumettre",disabled=answer is None):
             if len(self.answers)==st.session_state.indice:
                 self.answers.append(answer)
