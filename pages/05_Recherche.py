@@ -75,36 +75,54 @@ class SearchPage:
             with st.container(border=True):
                 has_diff = st.selectbox("A des différences de genre?",options=["Oui","Non"],index=None,help="Sélectionner une option",placeholder="Sélectionner une option")
         with st.container(horizontal=True):
-            with st.container(border=True,horizontal=True):
-                lb_len = st.number_input("Borne inf taille (m)",min_value=self.pokedex["taille_m"].min(),max_value=self.pokedex["taille_m"].max(),value=None,format="%0.1f",help="Entrer une valeur",placeholder="Entrer une valeur")
-                ub_len = st.number_input("Borne sup taille (m)",min_value=self.pokedex["taille_m"].min(),max_value=self.pokedex["taille_m"].max(),value=None,format="%0.1f",help="Entrer une valeur",placeholder="Entrer une valeur")
-            with st.container(border=True,horizontal=True):
-                lb_wei = st.number_input("Borne inf poids (kg)",min_value=self.pokedex["poids_kg"].min(),max_value=self.pokedex["poids_kg"].max(),value=None,format="%0.1f",help="Entrer une valeur",placeholder="Entrer une valeur")
-                ub_wei = st.number_input("Borne sup poids (kg)",min_value=self.pokedex["poids_kg"].min(),max_value=self.pokedex["poids_kg"].max(),value=None,format="%0.1f",help="Entrer une valeur",placeholder="Entrer une valeur")
+            with st.container(border=True):
+                st.markdown('<p style="font-size: 14px;">Taille (m)</p>',unsafe_allow_html=True)
+                with st.container(horizontal=True):
+                    min_len = st.number_input("Min",min_value=self.pokedex["taille_m"].min(),max_value=self.pokedex["taille_m"].max(),value=None,format="%0.1f",help="Entrer une valeur",placeholder="Entrer une valeur",key="min_taille")
+                    max_len = st.number_input("Max",min_value=self.pokedex["taille_m"].min(),max_value=self.pokedex["taille_m"].max(),value=None,format="%0.1f",help="Entrer une valeur",placeholder="Entrer une valeur",key="max_taille")
+            with st.container(border=True):
+                st.markdown('<p style="font-size: 14px;">Poids (kg)</p>',unsafe_allow_html=True)
+                with st.container(horizontal=True):
+                    min_wei = st.number_input("Min",min_value=self.pokedex["poids_kg"].min(),max_value=self.pokedex["poids_kg"].max(),value=None,format="%0.1f",help="Entrer une valeur",placeholder="Entrer une valeur",key="min_poids")
+                    max_wei = st.number_input("Max",min_value=self.pokedex["poids_kg"].min(),max_value=self.pokedex["poids_kg"].max(),value=None,format="%0.1f",help="Entrer une valeur",placeholder="Entrer une valeur",key="max_poids")
         with st.container(horizontal=True):
-            with st.container(border=True,horizontal=True):
-                lb_hp = st.number_input("Borne inf PV",min_value=self.pokedex["stat_pv"].min(),max_value=self.pokedex["stat_pv"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur")
-                ub_hp = st.number_input("Borne sup PV",min_value=self.pokedex["stat_pv"].min(),max_value=self.pokedex["stat_pv"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur")
-            with st.container(border=True,horizontal=True):
-                lb_att = st.number_input("Borne inf attaque",min_value=self.pokedex["stat_att"].min(),max_value=self.pokedex["stat_att"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur")
-                ub_att = st.number_input("Borne sup attaque",min_value=self.pokedex["stat_att"].min(),max_value=self.pokedex["stat_att"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur")
+            with st.container(border=True):
+                st.markdown('<p style="font-size: 14px;">PV</p>',unsafe_allow_html=True)
+                with st.container(horizontal=True):
+                    min_hp = st.number_input("Min",min_value=self.pokedex["stat_pv"].min(),max_value=self.pokedex["stat_pv"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur",key="min_pv")
+                    max_hp = st.number_input("Max",min_value=self.pokedex["stat_pv"].min(),max_value=self.pokedex["stat_pv"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur",key="max_pv")
+            with st.container(border=True):
+                st.markdown('<p style="font-size: 14px;">Attaque</p>',unsafe_allow_html=True)
+                with st.container(horizontal=True):
+                    min_att = st.number_input("Min",min_value=self.pokedex["stat_att"].min(),max_value=self.pokedex["stat_att"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur",key="min_att")
+                    max_att = st.number_input("Max",min_value=self.pokedex["stat_att"].min(),max_value=self.pokedex["stat_att"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur",key="max_att")
         with st.container(horizontal=True):
-            with st.container(border=True,horizontal=True):
-                lb_def = st.number_input("Borne inf défense",min_value=self.pokedex["stat_def"].min(),max_value=self.pokedex["stat_def"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur")
-                ub_def = st.number_input("Borne sup défense",min_value=self.pokedex["stat_def"].min(),max_value=self.pokedex["stat_def"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur")
-            with st.container(border=True,horizontal=True):
-                lb_spe_att = st.number_input("Borne inf att. spé.",min_value=self.pokedex["stat_att_spe"].min(),max_value=self.pokedex["stat_att_spe"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur")
-                ub_spe_att = st.number_input("Borne sup att. spé.",min_value=self.pokedex["stat_att_spe"].min(),max_value=self.pokedex["stat_att_spe"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur")
+            with st.container(border=True):
+                st.markdown('<p style="font-size: 14px;">Défense</p>',unsafe_allow_html=True)
+                with st.container(horizontal=True):
+                    min_def = st.number_input("Min",min_value=self.pokedex["stat_def"].min(),max_value=self.pokedex["stat_def"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur",key="min_def")
+                    max_def = st.number_input("Max",min_value=self.pokedex["stat_def"].min(),max_value=self.pokedex["stat_def"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur",key="max_def")
+            with st.container(border=True):
+                st.markdown('<p style="font-size: 14px;">Attaque spéciale</p>',unsafe_allow_html=True)
+                with st.container(horizontal=True):
+                    min_spe_att = st.number_input("Min",min_value=self.pokedex["stat_att_spe"].min(),max_value=self.pokedex["stat_att_spe"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur",key="min_att_spe")
+                    max_spe_att = st.number_input("Max",min_value=self.pokedex["stat_att_spe"].min(),max_value=self.pokedex["stat_att_spe"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur",key="max_att_spe")
         with st.container(horizontal=True):
-            with st.container(border=True,horizontal=True):
-                lb_spe_def = st.number_input("Borne inf def. spé.",min_value=self.pokedex["stat_def_spe"].min(),max_value=self.pokedex["stat_def_spe"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur")
-                ub_spe_def = st.number_input("Borne sup def. spé.",min_value=self.pokedex["stat_def_spe"].min(),max_value=self.pokedex["stat_def_spe"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur")
-            with st.container(border=True,horizontal=True):
-                lb_vit = st.number_input("Borne inf vitesse",min_value=self.pokedex["stat_vit"].min(),max_value=self.pokedex["stat_vit"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur")
-                ub_vit = st.number_input("Borne sup vitesse",min_value=self.pokedex["stat_vit"].min(),max_value=self.pokedex["stat_vit"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur")
-        with st.container(border=True,horizontal=True):
-            lb_tot = st.number_input("Borne inf tot. stat.",min_value=self.pokedex["stat_tot"].min(),max_value=self.pokedex["stat_tot"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur")
-            ub_tot = st.number_input("Borne sup tot. stat.",min_value=self.pokedex["stat_tot"].min(),max_value=self.pokedex["stat_tot"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur")
+            with st.container(border=True):
+                st.markdown('<p style="font-size: 14px;">Défense spéciale</p>',unsafe_allow_html=True)
+                with st.container(horizontal=True):
+                    min_spe_def = st.number_input("Min",min_value=self.pokedex["stat_def_spe"].min(),max_value=self.pokedex["stat_def_spe"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur",key="min_def_spe")
+                    max_spe_def = st.number_input("Max",min_value=self.pokedex["stat_def_spe"].min(),max_value=self.pokedex["stat_def_spe"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur",key="max_def_spe")
+            with st.container(border=True):
+                st.markdown('<p style="font-size: 14px;">Vitesse</p>',unsafe_allow_html=True)
+                with st.container(horizontal=True):
+                    min_vit = st.number_input("Min",min_value=self.pokedex["stat_vit"].min(),max_value=self.pokedex["stat_vit"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur",key="min_vit")
+                    max_vit = st.number_input("Max",min_value=self.pokedex["stat_vit"].min(),max_value=self.pokedex["stat_vit"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur",key="max_vit")
+        with st.container(border=True):
+            st.markdown('<p style="font-size: 14px;">Total statistiques</p>',unsafe_allow_html=True)
+            with st.container(horizontal=True):
+                min_tot = st.number_input("Min",min_value=self.pokedex["stat_tot"].min(),max_value=self.pokedex["stat_tot"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur",key="min_tot")
+                max_tot = st.number_input("Max",min_value=self.pokedex["stat_tot"].min(),max_value=self.pokedex["stat_tot"].max(),value=None,help="Entrer une valeur",placeholder="Entrer une valeur",key="max_tot")
         self.parameters = {
             "generation": gen,
             "nom_fr": name_fr.lower(),
@@ -118,24 +136,24 @@ class SearchPage:
             "mythique": is_mythical,
             "bebe": is_baby,
             "diff_genres": has_diff,
-            "taille_m_bi": lb_len,
-            "taille_m_bs": ub_len,
-            "poids_kg_bi": lb_wei,
-            "poids_kg_bs": ub_wei,
-            "stat_pv_bi": lb_hp,
-            "stat_pv_bs": ub_hp,
-            "stat_att_bi": lb_att,
-            "stat_att_bs": ub_att,
-            "stat_def_bi": lb_def,
-            "stat_def_bs": ub_def,
-            "stat_att_spe_bi": lb_spe_att,
-            "stat_att_spe_bs": ub_spe_att,
-            "stat_def_spe_bi": lb_spe_def,
-            "stat_def_spe_bs": ub_spe_def,
-            "stat_vit_bi": lb_vit,
-            "stat_vit_bs": ub_vit,
-            "stat_tot_bi": lb_tot,
-            "stat_tot_bs": ub_tot
+            "taille_m_min": min_len,
+            "taille_m_max": max_len,
+            "poids_kg_min": min_wei,
+            "poids_kg_max": max_wei,
+            "stat_pv_min": min_hp,
+            "stat_pv_max": max_hp,
+            "stat_att_min": min_att,
+            "stat_att_max": max_att,
+            "stat_def_min": min_def,
+            "stat_def_max": max_def,
+            "stat_att_spe_min": min_spe_att,
+            "stat_att_spe_max": max_spe_att,
+            "stat_def_spe_min": min_spe_def,
+            "stat_def_spe_max": max_spe_def,
+            "stat_vit_min": min_vit,
+            "stat_vit_max": max_vit,
+            "stat_tot_min": min_tot,
+            "stat_tot_max": max_tot
         }
         if st.button("Rechercher"):
             return True
@@ -213,60 +231,60 @@ class SearchPage:
         elif self.parameters["diff_genres"]=="Non":
             results = results[~results["diff_genres"]]
             query.append("n'a pas de différences de genre")
-        if self.parameters["taille_m_bi"] is not None:
-            results = results[results["taille_m"]>=self.parameters["taille_m_bi"]]
-            query.append(f"taille >= {self.parameters['taille_m_bi']}")
-        if self.parameters["taille_m_bs"] is not None:
-            results = results[results["taille_m"]<=self.parameters["taille_m_bs"]]
-            query.append(f"taille <= {self.parameters['taille_m_bs']}")
-        if self.parameters["poids_kg_bi"] is not None:
-            results = results[results["poids_kg"]>=self.parameters["poids_kg_bi"]]
-            query.append(f"poids >= {self.parameters['poids_kg_bi']}")
-        if self.parameters["poids_kg_bs"] is not None:
-            results = results[results["poids_kg"]<=self.parameters["poids_kg_bs"]]
-            query.append(f"poids <= {self.parameters['poids_kg_bs']}")
-        if self.parameters["stat_pv_bi"] is not None:
-            results = results[results["stat_pv"]>=self.parameters["stat_pv_bi"]]
-            query.append(f"PV >= {self.parameters['stat_pv_bi']}")
-        if self.parameters["stat_pv_bs"] is not None:
-            results = results[results["stat_pv"]<=self.parameters["stat_pv_bs"]]
-            query.append(f"PV <= {self.parameters['stat_pv_bs']}")
-        if self.parameters["stat_att_bi"] is not None:
-            results = results[results["stat_att"]>=self.parameters["stat_att_bi"]]
-            query.append(f"attaque >= {self.parameters['stat_att_bi']}")
-        if self.parameters["stat_att_bs"] is not None:
-            results = results[results["stat_att"]<=self.parameters["stat_att_bs"]]
-            query.append(f"attaque <= {self.parameters['stat_att_bs']}")
-        if self.parameters["stat_def_bi"] is not None:
-            results = results[results["stat_def"]>=self.parameters["stat_def_bi"]]
-            query.append(f"défense >= {self.parameters['stat_def_bi']}")
-        if self.parameters["stat_def_bs"] is not None:
-            results = results[results["stat_def"]<=self.parameters["stat_def_bs"]]
-            query.append(f"défense <= {self.parameters['stat_def_bs']}")
-        if self.parameters["stat_att_spe_bi"] is not None:
-            results = results[results["stat_att_spe"]>=self.parameters["stat_att_spe_bi"]]
-            query.append(f"attaque spéciale >= {self.parameters['stat_att_spe_bi']}")
-        if self.parameters["stat_att_spe_bs"] is not None:
-            results = results[results["stat_att_spe"]<=self.parameters["stat_att_spe_bs"]]
-            query.append(f"attaque spéciale <= {self.parameters['stat_att_spe_bs']}")
-        if self.parameters["stat_def_spe_bi"] is not None:
-            results = results[results["stat_def_spe"]>=self.parameters["stat_def_spe_bi"]]
-            query.append(f"défense spéciale >= {self.parameters['stat_def_spe_bi']}")
-        if self.parameters["stat_def_spe_bs"] is not None:
-            results = results[results["stat_def_spe"]<=self.parameters["stat_def_spe_bs"]]
-            query.append(f"défense spéciale <= {self.parameters['stat_def_spe_bs']}")
-        if self.parameters["stat_vit_bi"] is not None:
-            results = results[results["stat_vit"]>=self.parameters["stat_vit_bi"]]
-            query.append(f"vitesse >= {self.parameters['stat_vit_bi']}")
-        if self.parameters["stat_vit_bs"] is not None:
-            results = results[results["stat_vit"]<=self.parameters["stat_vit_bs"]]
-            query.append(f"vitesse <= {self.parameters['stat_vit_bs']}")
-        if self.parameters["stat_tot_bi"] is not None:
-            results = results[results["stat_tot"]>=self.parameters["stat_tot_bi"]]
-            query.append(f"total stats >= {self.parameters['stat_tot_bi']}")
-        if self.parameters["stat_tot_bs"] is not None:
-            results = results[results["stat_tot"]<=self.parameters["stat_tot_bs"]]
-            query.append(f"total stats <= {self.parameters['stat_tot_bs']}")
+        if self.parameters["taille_m_min"] is not None:
+            results = results[results["taille_m"]>=self.parameters["taille_m_min"]]
+            query.append(f"taille >= {self.parameters['taille_m_min']}")
+        if self.parameters["taille_m_max"] is not None:
+            results = results[results["taille_m"]<=self.parameters["taille_m_max"]]
+            query.append(f"taille <= {self.parameters['taille_m_max']}")
+        if self.parameters["poids_kg_min"] is not None:
+            results = results[results["poids_kg"]>=self.parameters["poids_kg_min"]]
+            query.append(f"poids >= {self.parameters['poids_kg_min']}")
+        if self.parameters["poids_kg_max"] is not None:
+            results = results[results["poids_kg"]<=self.parameters["poids_kg_max"]]
+            query.append(f"poids <= {self.parameters['poids_kg_max']}")
+        if self.parameters["stat_pv_min"] is not None:
+            results = results[results["stat_pv"]>=self.parameters["stat_pv_min"]]
+            query.append(f"PV >= {self.parameters['stat_pv_min']}")
+        if self.parameters["stat_pv_max"] is not None:
+            results = results[results["stat_pv"]<=self.parameters["stat_pv_max"]]
+            query.append(f"PV <= {self.parameters['stat_pv_max']}")
+        if self.parameters["stat_att_min"] is not None:
+            results = results[results["stat_att"]>=self.parameters["stat_att_min"]]
+            query.append(f"attaque >= {self.parameters['stat_att_min']}")
+        if self.parameters["stat_att_max"] is not None:
+            results = results[results["stat_att"]<=self.parameters["stat_att_max"]]
+            query.append(f"attaque <= {self.parameters['stat_att_max']}")
+        if self.parameters["stat_def_min"] is not None:
+            results = results[results["stat_def"]>=self.parameters["stat_def_min"]]
+            query.append(f"défense >= {self.parameters['stat_def_min']}")
+        if self.parameters["stat_def_max"] is not None:
+            results = results[results["stat_def"]<=self.parameters["stat_def_max"]]
+            query.append(f"défense <= {self.parameters['stat_def_max']}")
+        if self.parameters["stat_att_spe_min"] is not None:
+            results = results[results["stat_att_spe"]>=self.parameters["stat_att_spe_min"]]
+            query.append(f"attaque spéciale >= {self.parameters['stat_att_spe_min']}")
+        if self.parameters["stat_att_spe_max"] is not None:
+            results = results[results["stat_att_spe"]<=self.parameters["stat_att_spe_max"]]
+            query.append(f"attaque spéciale <= {self.parameters['stat_att_spe_max']}")
+        if self.parameters["stat_def_spe_min"] is not None:
+            results = results[results["stat_def_spe"]>=self.parameters["stat_def_spe_min"]]
+            query.append(f"défense spéciale >= {self.parameters['stat_def_spe_min']}")
+        if self.parameters["stat_def_spe_max"] is not None:
+            results = results[results["stat_def_spe"]<=self.parameters["stat_def_spe_max"]]
+            query.append(f"défense spéciale <= {self.parameters['stat_def_spe_max']}")
+        if self.parameters["stat_vit_min"] is not None:
+            results = results[results["stat_vit"]>=self.parameters["stat_vit_min"]]
+            query.append(f"vitesse >= {self.parameters['stat_vit_min']}")
+        if self.parameters["stat_vit_max"] is not None:
+            results = results[results["stat_vit"]<=self.parameters["stat_vit_max"]]
+            query.append(f"vitesse <= {self.parameters['stat_vit_max']}")
+        if self.parameters["stat_tot_min"] is not None:
+            results = results[results["stat_tot"]>=self.parameters["stat_tot_min"]]
+            query.append(f"total stats >= {self.parameters['stat_tot_min']}")
+        if self.parameters["stat_tot_max"] is not None:
+            results = results[results["stat_tot"]<=self.parameters["stat_tot_max"]]
+            query.append(f"total stats <= {self.parameters['stat_tot_max']}")
         if len(query)>0:
             st.markdown(f"**Requête de recherche** : {' , '.join(query)}")
             if results.shape[0]>0:
