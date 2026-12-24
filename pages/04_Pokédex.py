@@ -2,31 +2,10 @@ import yaml
 import pandas as pd
 import streamlit as st
 from streamlit_js_eval import streamlit_js_eval
+from utils.quiz import increment, decrement
 
 
 window_width = streamlit_js_eval(js_expressions='window.innerWidth',default=704,key='WIDTH')
-
-
-def increment(borne_sup: int):
-    """
-    Fonction qui incrémente l'indice de navigation. 
-
-    Entrée
-        borne_sup: borne supérieure de navigation
-    """
-    assert isinstance(borne_sup,int), f"borne_sup doit être un int, pas {type(borne_sup)}"
-    st.session_state.indice = min(borne_sup,st.session_state.indice+1)
-
-
-def decrement(borne_inf: int = 0):
-    """
-    Fonction qui décrémente l'indice de navigation. 
-    
-    Entrée
-        borne_inf: borne inférieure de navigation
-    """
-    assert isinstance(borne_inf,int), f"borne_inf doit être un int, pas {type(borne_inf)}"
-    st.session_state.indice = max(borne_inf,st.session_state.indice-1)
 
 
 class PokedexPage:

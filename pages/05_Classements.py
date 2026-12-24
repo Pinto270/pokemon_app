@@ -4,28 +4,10 @@ import pandas as pd
 import streamlit as st
 import matplotlib.pyplot as plt
 from streamlit_js_eval import streamlit_js_eval
+from utils.quiz import quantile_grouping
 
 
 window_width = streamlit_js_eval(js_expressions='window.innerWidth',default=704,key='WIDTH')
-
-
-def quantile_grouping(donnees: pd.Series, nb_bins: int = 10) -> np.ndarray:
-    """
-    Fonction qui regroupe les données dans des bins (populations égales)
-
-    Entrées
-        donnees: données à regrouper
-        nb_bins: nombre de bins
-    
-    Sortie
-        bins de toutes les données
-    """
-    assert isinstance(donnees,pd.Series), f"donnees doit être une Series, pas {type(donnees)}"
-    assert isinstance(nb_bins,int), f"nb_bins doit être un int, pas {type(nb_bins)}"
-    buckets = np.quantile(donnees,np.arange(0,1+1/nb_bins,1/nb_bins))
-    buckets[-1] += 1
-    bins = [f"[{buckets[i]:.1f}, {buckets[i+1]:.1f})" for i in range(len(buckets)-1)]
-    return np.select([donnees<i for i in buckets[1:]],[bins[i] for i in range(len(buckets)-1)],None)
 
 
 class RankingsPage:
