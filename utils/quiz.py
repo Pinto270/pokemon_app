@@ -101,6 +101,7 @@ class NamingRound:
             if self.answer==self.name:
                 self.score = int(50+5*max(0,10-self.answer_time))
                 st.session_state.score += self.score
+                st.session_state.good += 1
                 st.text("")
                 st.text(f"Bonne réponse! +{self.score} points ({self.answer_time:.2f} secondes)")
             else:

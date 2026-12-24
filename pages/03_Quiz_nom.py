@@ -50,6 +50,7 @@ class NamingPage:
             random.shuffle(full_list)
             st.session_state.indice = 0
             st.session_state.score = 0
+            st.session_state.good = 0
             st.session_state.starts = [None]*self.nb_rondes
             st.session_state.colors_css = []
             self.pokemons = []
@@ -73,7 +74,7 @@ class NamingPage:
         st.markdown(f"**Pokémon #{st.session_state.indice+1}**")
         pokemon = self.pokemons[st.session_state.indice]
         pokemon.show()
-        st.subheader(f"Score : {st.session_state.score}")
+        st.subheader(f"Score : {st.session_state.score} ({st.session_state.good}/{self.nb_rondes})")
         if st.session_state.indice==self.nb_rondes-1 and pokemon.answer is not None:
             self.finished = True
         if self.finished:
