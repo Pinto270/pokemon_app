@@ -41,6 +41,11 @@ class NamingPage:
             self.pokedex = self.pokedex[self.pokedex.generation.isin(gens)]
         full_list = self.pokedex.index.to_list()
         self.nb_rondes = st.number_input("Nombre de rondes",min_value=1,max_value=len(full_list),value=min(10,len(full_list)))
+        language = st.selectbox("Langue",options=["Français","Anglais"])
+        if language=="Anglais":
+            col = "nom_en"
+        else:
+            col = "nom_fr"
         if st.button("Lancer la partie"):
             random.shuffle(full_list)
             st.session_state.indice = 0
@@ -53,7 +58,7 @@ class NamingPage:
                 temp.remove(choix)
                 choices = random.choices(temp,k=3)+[choix]
                 random.shuffle(choices)
-                self.pokemons.append(NamingRound(i,self.pokedex.loc[choix,"nom_fr"],self.pokedex.loc[choix,"sprite"],[self.pokedex.loc[c,"nom_fr"] for c in choices]))
+                self.pokemons.append(NamingRound(i,self.pokedex.loc[choix,col],self.pokedex.loc[choix,"sprite"],[self.pokedex.loc[c,col] for c in choices]))
             return True
         else:
             return False
