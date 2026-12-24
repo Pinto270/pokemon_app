@@ -57,7 +57,7 @@ with st.container():
     st.text("Ce site contient 6 pages. Utilisez le menu sur la gauche pour passer d'une page à l'autre.")
     st.markdown("* **Quiz caractéristiques** : devinez le Pokémon à l'aide de caractéristiques.")
     st.markdown("* **Quiz description** : devinez le Pokémon à l'aide d'une description.")
-    st.markdown("* **Quiz nom** : nommez le Pokémon.")
+    st.markdown("* **Quiz nom** : nommez le Pokémon le plus rapidement possible.")
     st.markdown("* **Pokédex** : informations sur tous les Pokémons.")
     st.markdown("* **Classements** : classements des Pokémons selon différentes variables.")
     st.markdown("* **Recherche** : recherche de Pokémons.")
